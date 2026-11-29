@@ -1,15 +1,15 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { MapPin, Star, Users, DollarSign } from 'lucide-react'
-import { getTranslations } from 'next-intl/server'
+import { useTranslations } from 'next-intl'
 import type { Guide, Profile } from '@/types'
 
 interface Props {
   guide: Guide & { profile: Profile }
 }
 
-export default async function GuideCard({ guide }: Props) {
-  const t = await getTranslations('guideCard')
+export default function GuideCard({ guide }: Props) {
+  const t = useTranslations('guideCard')
   const visibleRunTypes = guide.run_types.slice(0, 3)
   const extraRunTypes = guide.run_types.length - 3
 
