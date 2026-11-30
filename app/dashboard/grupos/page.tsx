@@ -9,6 +9,11 @@ import type { Group } from '@/types'
 export default async function MeusGruposPage() {
   const supabase = await createClient()
   const t = await getTranslations('myGroupsPage')
+  const tDays = await getTranslations('groupForm')
+  const dayLabel: Record<string, string> = {
+    'Seg': tDays('dayMon'), 'Ter': tDays('dayTue'), 'Qua': tDays('dayWed'), 'Qui': tDays('dayThu'),
+    'Sex': tDays('dayFri'), 'Sáb': tDays('daySat'), 'Dom': tDays('daySun'),
+  }
   const { data: { user } } = await supabase.auth.getUser()
 
   const { data: groups } = await supabase
@@ -70,7 +75,7 @@ export default async function MeusGruposPage() {
                   {group.meeting_days.length > 0 && (
                     <div className="flex items-center gap-1 text-xs text-[#6B6B6B]">
                       <Clock size={12} className="text-[#F5A623]" />
-                      {group.meeting_days.join(', ')}
+                      {group.meeting_days.map(d => dayLabel[d] ?? d).join(', ')}
                       {group.meeting_time && ` — ${group.meeting_time.slice(0, 5)}`}
                     </div>
                   )}

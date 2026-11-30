@@ -193,7 +193,7 @@
     },
     "pricePerRun": "R$ {price}/corrida",
     "volunteer": "Voluntário",
-    "reviewsCount": "({count} avaliações)",
+    "reviewsCount": "({count, plural, one {# avaliação} other {# avaliações}})",
     "newGuide": "Novo guia",
     "runsCompleted": "{count} corridas realizadas",
     "yearsOfExperience": "{years} de experiência",

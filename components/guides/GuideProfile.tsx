@@ -20,6 +20,15 @@ interface Props {
 
 const DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 
+// Valores salvos no banco (em português) → chaves de tradução
+const EXPERIENCE_KEYS: Record<string, string> = {
+  'menos de 1 ano': 'lessThan1',
+  '1-2 anos': 'oneToTwo',
+  '3-5 anos': 'threeToFive',
+  '5-10 anos': 'fiveToTen',
+  '10+ anos': 'tenPlus',
+}
+
 function AvailabilityDisplay({ availability, schedule }: { availability?: GuideAvailability | null, schedule?: string }) {
   const t = useTranslations('guideProfile')
   const hasDays = availability?.days && availability.days.length > 0
@@ -57,6 +66,7 @@ function AvailabilityDisplay({ availability, schedule }: { availability?: GuideA
 
 export default function GuideProfile({ guide, reviews, isLoggedIn }: Props) {
   const t = useTranslations('guideProfile')
+  const tExp = useTranslations('registerGuide.experience')
   const tFormat = useTranslations('stravaFormat')
   const locale = useLocale()
   const [showBookingForm, setShowBookingForm] = useState(false)
@@ -131,7 +141,7 @@ export default function GuideProfile({ guide, reviews, isLoggedIn }: Props) {
               {guide.experience_years && (
                 <div className="flex items-center gap-1.5 text-sm text-[#6B6B6B]">
                   <Award size={16} />
-                  <span>{t('yearsOfExperience', { years: guide.experience_years })}</span>
+                  <span>{t('yearsOfExperience', { years: EXPERIENCE_KEYS[guide.experience_years] ? tExp(EXPERIENCE_KEYS[guide.experience_years]) : guide.experience_years })}</span>
                 </div>
               )}
             </div>

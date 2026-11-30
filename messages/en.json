@@ -193,7 +193,7 @@
     },
     "pricePerRun": "R$ {price}/run",
     "volunteer": "Volunteer",
-    "reviewsCount": "({count} reviews)",
+    "reviewsCount": "({count, plural, one {# review} other {# reviews}})",
     "newGuide": "New guide",
     "runsCompleted": "{count} runs completed",
     "yearsOfExperience": "{years} of experience",

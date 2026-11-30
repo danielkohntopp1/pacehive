@@ -17,6 +17,7 @@ function formatTime(time?: string) {
 
 export default function GroupList({ groups, userLoggedIn = false }: { groups: Group[]; userLoggedIn?: boolean }) {
   const t = useTranslations('groupList')
+  const tDays = useTranslations('groupForm')
   const [search, setSearch] = useState('')
   const [filterModality, setFilterModality] = useState('')
   const [filterLevel, setFilterLevel] = useState('')
@@ -29,6 +30,10 @@ export default function GroupList({ groups, userLoggedIn = false }: { groups: Gr
     'Trail': t('modalityTrail'),
     'Pista': t('modalityTrack'),
     'Montanha': t('modalityMountain'),
+  }
+  const dayLabel: Record<string, string> = {
+    'Seg': tDays('dayMon'), 'Ter': tDays('dayTue'), 'Qua': tDays('dayWed'), 'Qui': tDays('dayThu'),
+    'Sex': tDays('dayFri'), 'Sáb': tDays('daySat'), 'Dom': tDays('daySun'),
   }
   const levelLabel: Record<string, string> = {
     'Todos os níveis': t('levelAll'),
@@ -119,7 +124,7 @@ export default function GroupList({ groups, userLoggedIn = false }: { groups: Gr
                     {group.meeting_days.length > 0 && (
                       <span className="hidden sm:flex items-center gap-1">
                         <Clock size={13} className="text-[#F5A623]" />
-                        {group.meeting_days.join(', ')}
+                        {group.meeting_days.map(d => dayLabel[d] ?? d).join(', ')}
                       </span>
                     )}
                   </div>
@@ -142,7 +147,7 @@ export default function GroupList({ groups, userLoggedIn = false }: { groups: Gr
                       <div>
                         <span className="font-medium text-[#1A1A1A]">{t('schedule')} </span>
                         <span className="text-[#6B6B6B]">
-                          {group.meeting_days.join(', ')}
+                          {group.meeting_days.map(d => dayLabel[d] ?? d).join(', ')}
                           {group.meeting_time && ` — ${formatTime(group.meeting_time)}`}
                         </span>
                       </div>
