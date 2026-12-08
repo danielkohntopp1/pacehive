@@ -1,5 +1,7 @@
 'use client'
 
+import { isAdminEmail } from '@/lib/admin'
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -111,7 +113,7 @@ function NavContent({ profile, pathname, signOutAction, onClose, unreadCount }: 
         )}
 
         {/* ── Admin ── */}
-        {profile?.email === 'danielkohntopp@gmail.com' && (
+        {isAdminEmail(profile?.email) && (
           <div className="pt-3 mt-2 border-t border-[#E5E5E5]">
             <Link href="/admin" onClick={onClose}
               className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-[#1A1A1A] hover:bg-[#F9F5EE] transition-colors">

@@ -1,10 +1,22 @@
 'use server'
 
 import { revalidatePath, refresh } from 'next/cache'
-import { createAdminClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { isAdminEmail } from '@/lib/admin'
 import { parseGroupFormData } from '@/app/dashboard/grupos/utils'
 
+// Server actions são endpoints POST públicos: o guard do layout/proxy não as
+// protege. Toda action que usa o service role precisa verificar o admin aqui.
+async function requireAdmin() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user || !isAdminEmail(user.email)) {
+    throw new Error('Unauthorized')
+  }
+}
+
 export async function toggleGuideActive(formData: FormData) {
+  await requireAdmin()
   const id = formData.get('id') as string
   const isActive = formData.get('isActive') === 'true'
   const supabase = await createAdminClient()
@@ -14,6 +26,7 @@ export async function toggleGuideActive(formData: FormData) {
 }
 
 export async function updateGuide(formData: FormData) {
+  await requireAdmin()
   const id = formData.get('id') as string
   const supabase = await createAdminClient()
 
@@ -37,6 +50,7 @@ export async function updateGuide(formData: FormData) {
 }
 
 export async function removeGuideProfile(formData: FormData) {
+  await requireAdmin()
   const id = formData.get('id') as string
   const supabase = await createAdminClient()
   // Cancel active bookings before removing
@@ -54,6 +68,7 @@ export async function removeGuideProfile(formData: FormData) {
 }
 
 export async function toggleBanUser(formData: FormData) {
+  await requireAdmin()
   const id = formData.get('id') as string
   const isBanned = formData.get('isBanned') === 'true'
   const supabase = await createAdminClient()
@@ -63,6 +78,7 @@ export async function toggleBanUser(formData: FormData) {
 }
 
 export async function deleteUser(formData: FormData) {
+  await requireAdmin()
   const id = formData.get('id') as string
   const supabase = await createAdminClient()
   // All FK constraints now use ON DELETE SET NULL or CASCADE — no pre-deletion needed
@@ -74,6 +90,7 @@ export async function deleteUser(formData: FormData) {
 }
 
 export async function adminUpdateGroup(formData: FormData) {
+  await requireAdmin()
   const id = formData.get('id') as string
   const supabase = await createAdminClient()
   const data = parseGroupFormData(formData)
@@ -85,6 +102,7 @@ export async function adminUpdateGroup(formData: FormData) {
 }
 
 export async function adminDeleteGroup(formData: FormData) {
+  await requireAdmin()
   const id = formData.get('id') as string
   const supabase = await createAdminClient()
   const { error } = await supabase.from('groups').delete().eq('id', id)

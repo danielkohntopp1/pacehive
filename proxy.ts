@@ -1,3 +1,4 @@
+import { isAdminEmail } from '@/lib/admin'
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
@@ -27,9 +28,8 @@ export async function proxy(request: NextRequest) {
 
   const path = request.nextUrl.pathname + request.nextUrl.search
 
-  const ADMIN_EMAIL = 'danielkohntopp@gmail.com'
   if (request.nextUrl.pathname.startsWith('/admin')) {
-    if (!user || user.email !== ADMIN_EMAIL) {
+    if (!user || !isAdminEmail(user.email)) {
       return NextResponse.redirect(new URL('/dashboard', request.url))
     }
   }

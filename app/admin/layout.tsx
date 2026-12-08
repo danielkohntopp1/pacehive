@@ -1,12 +1,11 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { isAdminEmail } from '@/lib/admin'
 import { NextIntlClientProvider } from 'next-intl'
 import Link from 'next/link'
 import Image from 'next/image'
 import { LayoutDashboard, Users, Compass, LogOut, UsersRound } from 'lucide-react'
 import ptMessages from '@/messages/pt.json'
-
-const ADMIN_EMAIL = 'danielkohntopp@gmail.com'
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
@@ -18,7 +17,7 @@ const navItems = [
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user || user.email !== ADMIN_EMAIL) redirect('/dashboard')
+  if (!user || !isAdminEmail(user.email)) redirect('/dashboard')
 
   const handleSignOut = async () => {
     'use server'
