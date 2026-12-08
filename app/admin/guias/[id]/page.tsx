@@ -1,5 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/server'
-import { notFound, redirect } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { updateGuide } from '../../actions'
 import type { Guide, Profile } from '@/types'

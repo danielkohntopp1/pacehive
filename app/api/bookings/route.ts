@@ -62,6 +62,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(booking, { status: 201 })
   } catch (err) {
+    console.error('Booking creation failed:', err)
     return NextResponse.json({ error: t('internalError') }, { status: 500 })
   }
 }

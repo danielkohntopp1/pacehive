@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import NotificationItem from '@/components/notifications/NotificationItem'
 import { Bell } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+import { bucketNotificationsByDay } from '@/lib/notifications-utils'
 import type { Notification } from '@/types'
 import type { Metadata } from 'next'
 
@@ -23,13 +24,7 @@ export default async function NotificacoesPage() {
 
   const list = (notifications ?? []) as Notification[]
 
-  const today = new Date().toDateString()
-  const yesterday = new Date(Date.now() - 86400000).toDateString()
-  const todayItems = list.filter((n) => new Date(n.created_at).toDateString() === today)
-  const yestItems = list.filter((n) => new Date(n.created_at).toDateString() === yesterday)
-  const olderItems = list.filter(
-    (n) => new Date(n.created_at).toDateString() !== today && new Date(n.created_at).toDateString() !== yesterday
-  )
+  const { todayItems, yestItems, olderItems } = bucketNotificationsByDay(list)
   const groups = [
     { label: t('today'), items: todayItems },
     { label: t('yesterday'), items: yestItems },

@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import { Bell, CheckCircle, MessageCircle, PlusCircle, Star, XCircle } from 'lucide-react'
 import { formatShortDate } from '@/lib/utils'
+import { minutesSince } from '@/lib/notifications-utils'
 import type { Notification } from '@/types'
 
 const typeToKey: Record<string, string> = {
@@ -53,8 +54,7 @@ export default function NotificationItem({ notification: n, bookingBasePath }: P
   }
 
   function timeAgo(dateStr: string) {
-    const diff = Date.now() - new Date(dateStr).getTime()
-    const mins = Math.floor(diff / 60000)
+    const mins = minutesSince(dateStr)
     if (mins < 60) return t('minutesAgo', { count: mins })
     const hours = Math.floor(mins / 60)
     if (hours < 24) return t('hoursAgo', { count: hours })

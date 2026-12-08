@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useParams } from 'next/navigation'
+import { useParams, useSearchParams } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
 import { createClient } from '@/lib/supabase/client'
 import BookingStatus from '@/components/bookings/BookingStatus'
@@ -44,13 +44,10 @@ export default function RunnerBookingPage() {
   const [hasReview, setHasReview] = useState(false)
   const [notFound, setNotFound] = useState(false)
   const [showReport, setShowReport] = useState(false)
-  const [activeTab, setActiveTab] = useState<'details' | 'chat'>('details')
-
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('tab') === 'chat') {
-      setActiveTab('chat')
-    }
-  }, [])
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState<'details' | 'chat'>(
+    searchParams.get('tab') === 'chat' ? 'chat' : 'details'
+  )
 
   useEffect(() => {
     const supabase = createClient()
