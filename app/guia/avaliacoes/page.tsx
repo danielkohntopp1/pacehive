@@ -1,3 +1,4 @@
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/supabase/columns'
 import { createClient } from '@/lib/supabase/server'
 import ReviewList from '@/components/reviews/ReviewList'
 import { Star, TrendingUp } from 'lucide-react'
@@ -17,7 +18,7 @@ export default async function AvaliacoesPage() {
 
   const { data: reviews } = await supabase
     .from('reviews')
-    .select('*, reviewer:profiles!reviewer_id(*)')
+    .select(`*, reviewer:profiles!reviewer_id(${PUBLIC_PROFILE_COLUMNS})`)
     .eq('reviewed_id', user!.id)
     .order('created_at', { ascending: false })
 

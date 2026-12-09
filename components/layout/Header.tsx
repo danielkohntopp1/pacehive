@@ -30,7 +30,7 @@ export default function Header() {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
-        supabase.from('profiles').select('*').eq('id', user.id).single().then(({ data }) => {
+        supabase.rpc('get_my_profile').maybeSingle<Profile>().then(({ data }) => {
           if (data) setProfile(data as Profile)
         })
       }

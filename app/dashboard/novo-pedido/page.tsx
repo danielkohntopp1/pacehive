@@ -1,3 +1,4 @@
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/supabase/columns'
 import { createClient } from '@/lib/supabase/server'
 import Link from 'next/link'
 import GuideCard from '@/components/guides/GuideCard'
@@ -9,7 +10,7 @@ export default async function NovoPedidoPage() {
   const t = await getTranslations('newBookingPage')
   const { data: guides } = await supabase
     .from('guides')
-    .select('*, profile:profiles(*)')
+    .select(`*, profile:profiles(${PUBLIC_PROFILE_COLUMNS})`)
     .eq('is_active', true)
     .order('rating_avg', { ascending: false })
 

@@ -1,3 +1,4 @@
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/supabase/columns'
 import { createClient } from '@/lib/supabase/server'
 import GuideList from '@/components/guides/GuideList'
 import { getTranslations } from 'next-intl/server'
@@ -18,7 +19,7 @@ export default async function GuiasPage() {
 
   const { data: guides } = await supabase
     .from('guides')
-    .select('*, profile:profiles(*)')
+    .select(`*, profile:profiles(${PUBLIC_PROFILE_COLUMNS})`)
     .eq('is_active', true)
     .order('rating_avg', { ascending: false })
 

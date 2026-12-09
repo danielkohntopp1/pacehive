@@ -1,5 +1,6 @@
 'use client'
 
+import { safePath } from '@/lib/safe-redirect'
 import { useState, Suspense } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -33,7 +34,7 @@ function LoginForm() {
   const t = useTranslations('login')
   const router = useRouter()
   const searchParams = useSearchParams()
-  const redirect = searchParams.get('redirect') ?? '/dashboard'
+  const redirect = safePath(searchParams.get('redirect'), '/dashboard')
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

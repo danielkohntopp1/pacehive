@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { sendNewBookingToGuide } from '@/lib/resend/emails'
 import { notifyNewBooking } from '@/lib/supabase/notifications'
 import { localeCookieName, defaultLocale, type Locale } from '@/i18n/config'
@@ -23,6 +23,9 @@ export async function POST(req: Request) {
     if (!guide_id || !city || !run_date || !run_time || !modality) {
       return NextResponse.json({ error: t('missingRequiredFields') }, { status: 400 })
     }
+    if (guide_id === user.id) {
+      return NextResponse.json({ error: t('cannotBookSelf') }, { status: 400 })
+    }
 
     const { data: booking, error } = await supabase
       .from('bookings')
@@ -42,13 +45,21 @@ export async function POST(req: Request) {
       .select()
       .single()
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (error) {
+      // erros levantados pelo trigger validate_booking
+      if (error.message.includes('cannot_book_self')) return NextResponse.json({ error: t('cannotBookSelf') }, { status: 400 })
+      if (error.message.includes('guide_unavailable')) return NextResponse.json({ error: t('guideUnavailable') }, { status: 400 })
+      if (error.message.includes('account_banned')) return NextResponse.json({ error: t('accountBanned') }, { status: 403 })
+      console.error('Booking insert failed:', error)
+      return NextResponse.json({ error: t('internalError') }, { status: 500 })
+    }
 
-    // Send email notification to guide (fire and forget)
+    // E-mail e notificação para o guia (falha não impede o pedido)
     try {
+      const admin = await createAdminClient()
       const [runnerRes, guideRes] = await Promise.all([
-        supabase.from('profiles').select('*').eq('id', user.id).single(),
-        supabase.from('profiles').select('*').eq('id', guide_id).single(),
+        admin.from('profiles').select('*').eq('id', user.id).single(),
+        admin.from('profiles').select('*').eq('id', guide_id).single(),
       ])
       if (runnerRes.data && guideRes.data) {
         await Promise.all([

@@ -1,3 +1,4 @@
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/supabase/columns'
 import { notFound } from 'next/navigation'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import GuideProfile from '@/components/guides/GuideProfile'
@@ -83,8 +84,8 @@ export default async function GuideProfilePage({ params }: Props) {
   const supabase = await createClient()
 
   const [guideRes, reviewsRes, userRes] = await Promise.all([
-    supabase.from('guides').select('*, profile:profiles(*)').eq('id', id).single(),
-    supabase.from('reviews').select('*, reviewer:profiles(*)').eq('reviewed_id', id).order('created_at', { ascending: false }),
+    supabase.from('guides').select(`*, profile:profiles(${PUBLIC_PROFILE_COLUMNS})`).eq('id', id).single(),
+    supabase.from('reviews').select(`*, reviewer:profiles(${PUBLIC_PROFILE_COLUMNS})`).eq('reviewed_id', id).order('created_at', { ascending: false }),
     supabase.auth.getUser(),
   ])
 

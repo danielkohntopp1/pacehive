@@ -1,3 +1,4 @@
+import { safePath } from '@/lib/safe-redirect'
 import { NextResponse } from 'next/server'
 import { buildStravaAuthUrl, STRAVA_ACCOUNT_LIMIT } from '@/lib/strava/client'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
@@ -9,7 +10,7 @@ export async function GET(request: Request) {
   }
 
   const { searchParams, origin: requestOrigin } = new URL(request.url)
-  const returnTo = searchParams.get('origin') ?? '/guia/perfil'
+  const returnTo = safePath(searchParams.get('origin'), '/guia/perfil')
 
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()

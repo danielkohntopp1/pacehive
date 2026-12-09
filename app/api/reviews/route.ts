@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: t('missingRequiredFields') }, { status: 400 })
     }
 
-    if (rating < 1 || rating > 5) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return NextResponse.json({ error: t('ratingRange') }, { status: 400 })
     }
 
@@ -41,22 +41,15 @@ export async function POST(req: Request) {
       if (error.code === '23505') {
         return NextResponse.json({ error: t('alreadyReviewed') }, { status: 409 })
       }
-      return NextResponse.json({ error: error.message }, { status: 500 })
+      // policy reviews_insert: só participantes de corrida concluída, avaliando a outra parte
+      if (error.code === '42501') {
+        return NextResponse.json({ error: t('notAllowed') }, { status: 403 })
+      }
+      console.error('Review insert failed:', error)
+      return NextResponse.json({ error: t('internalError') }, { status: 500 })
     }
 
-    // Update guide rating average
-    const { data: allReviews } = await supabase
-      .from('reviews')
-      .select('rating')
-      .eq('reviewed_id', reviewed_id)
-
-    if (allReviews && allReviews.length > 0) {
-      const avg = allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length
-      await supabase
-        .from('guides')
-        .update({ rating_avg: Math.round(avg * 100) / 100, rating_count: allReviews.length })
-        .eq('id', reviewed_id)
-    }
+    // rating_avg / rating_count do guia são recalculados pelo trigger on_review_change
 
     // Notify reviewed person
     try {

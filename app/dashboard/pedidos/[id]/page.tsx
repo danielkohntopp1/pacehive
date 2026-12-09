@@ -1,5 +1,6 @@
 'use client'
 
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/supabase/columns'
 import { useEffect, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useTranslations, useLocale } from 'next-intl'
@@ -57,13 +58,23 @@ export default function RunnerBookingPage() {
 
       const { data } = await supabase
         .from('bookings')
-        .select('*, runner:profiles!runner_id(*), guide:guides(*, profile:profiles(*))')
+        .select(`*, runner:profiles!runner_id(${PUBLIC_PROFILE_COLUMNS}), guide:guides(*, profile:profiles(${PUBLIC_PROFILE_COLUMNS}))`)
         .eq('id', id)
         .eq('runner_id', user.id)
         .single()
 
       if (!data) { setNotFound(true); return }
-      setBooking(data as Booking)
+      const loaded = data as Booking
+      // email/telefone do guia não são públicos: só vêm pela RPC, e só para
+      // pedidos aceitos/concluídos
+      if (loaded.guide?.profile && (loaded.status === 'accepted' || loaded.status === 'completed')) {
+        const { data: contacts } = await supabase
+          .rpc('get_booking_contacts', { p_booking_id: id })
+          .maybeSingle<{ guide_email: string | null; guide_phone: string | null }>()
+        loaded.guide.profile.email = contacts?.guide_email ?? ''
+        loaded.guide.profile.phone = contacts?.guide_phone ?? ''
+      }
+      setBooking(loaded)
 
       const { data: review } = await supabase
         .from('reviews')

@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
-import {
-  sendNewBookingToGuide,
-  sendBookingAcceptedToRunner,
-  sendBookingAcceptedToGuide,
-  sendBookingRefusedToRunner,
-  sendReminderToGuide,
-  sendReviewRequestToBoth,
-  sendWelcomeToGuide,
-} from '@/lib/resend/emails'
-import type { Profile, Booking } from '@/types'
+import { createAdminClient, createClient } from '@/lib/supabase/server'
+import { sendWelcomeToGuide } from '@/lib/resend/emails'
+import type { Profile } from '@/types'
+
+// Só o e-mail de boas-vindas ao guia passa por aqui (os e-mails de pedido são
+// enviados pelas rotas /api/bookings/*). Antes esta rota aceitava qualquer
+// profile_id/booking_id e permitia disparar e-mails para terceiros.
+const WELCOME_WINDOW_MS = 30 * 60 * 1000
 
 export async function POST(req: Request) {
   try {
@@ -17,42 +14,22 @@ export async function POST(req: Request) {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) return NextResponse.json({ error: 'Não autenticado' }, { status: 401 })
 
-    const { type, booking_id, profile_id } = await req.json()
+    const { type } = await req.json()
+    if (type !== 'welcome') return NextResponse.json({ error: 'Tipo de email inválido' }, { status: 400 })
 
-    if (type === 'welcome' && profile_id) {
-      const { data: profile } = await supabase.from('profiles').select('*').eq('id', profile_id).single()
-      if (profile) await sendWelcomeToGuide(profile as Profile)
-      return NextResponse.json({ success: true })
-    }
-
-    if (!booking_id) return NextResponse.json({ error: 'booking_id obrigatório' }, { status: 400 })
-
-    const { data: booking } = await supabase.from('bookings').select('*').eq('id', booking_id).single()
-    if (!booking) return NextResponse.json({ error: 'Pedido não encontrado' }, { status: 404 })
-
-    const [runnerRes, guideRes] = await Promise.all([
-      supabase.from('profiles').select('*').eq('id', booking.runner_id).single(),
-      supabase.from('profiles').select('*').eq('id', booking.guide_id).single(),
+    const admin = await createAdminClient()
+    const [{ data: guide }, { data: profile }] = await Promise.all([
+      admin.from('guides').select('created_at').eq('id', user.id).maybeSingle(),
+      admin.from('profiles').select('*').eq('id', user.id).maybeSingle(),
     ])
+    if (!guide || !profile) return NextResponse.json({ error: 'Perfil de guia não encontrado' }, { status: 404 })
 
-    if (!runnerRes.data || !guideRes.data) {
-      return NextResponse.json({ error: 'Perfis não encontrados' }, { status: 404 })
+    // só logo após o cadastro, para não virar canal de spam
+    if (Date.now() - new Date(guide.created_at).getTime() > WELCOME_WINDOW_MS) {
+      return NextResponse.json({ success: true, skipped: true })
     }
 
-    const runner = runnerRes.data as Profile
-    const guide = guideRes.data as Profile
-    const b = booking as Booking
-
-    switch (type) {
-      case 'new_booking': await sendNewBookingToGuide(b, runner, guide); break
-      case 'accepted_runner': await sendBookingAcceptedToRunner(b, runner, guide); break
-      case 'accepted_guide': await sendBookingAcceptedToGuide(b, runner, guide); break
-      case 'refused': await sendBookingRefusedToRunner(b, runner, guide); break
-      case 'reminder': await sendReminderToGuide(b, runner, guide); break
-      case 'review': await sendReviewRequestToBoth(b, runner, guide); break
-      default: return NextResponse.json({ error: 'Tipo de email inválido' }, { status: 400 })
-    }
-
+    await sendWelcomeToGuide(profile as Profile)
     return NextResponse.json({ success: true })
   } catch (err) {
     console.error(err)

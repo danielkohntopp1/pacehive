@@ -39,7 +39,7 @@ export default function RunnerProfilePage() {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) return
-      supabase.from('profiles').select('*').eq('id', user.id).single().then(({ data }) => {
+      supabase.rpc('get_my_profile').maybeSingle<Profile>().then(({ data }) => {
         if (data) {
           setProfile(data as Profile)
           setAvatarUrl(data.avatar_url ?? null)

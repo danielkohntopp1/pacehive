@@ -51,6 +51,12 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
+  // Quem já é guia não refaz o cadastro (o formulário criaria um perfil novo)
+  if (user && request.nextUrl.pathname === '/cadastro/guia') {
+    const { data: guide } = await supabase.from('guides').select('id').eq('id', user.id).maybeSingle()
+    if (guide) return NextResponse.redirect(new URL('/guia/perfil', request.url))
+  }
+
   // Redirect authenticated users away from auth pages
   const authPaths = ['/login', '/cadastro']
   const isAuthPage = authPaths.some(p => request.nextUrl.pathname === p)

@@ -1,3 +1,4 @@
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/supabase/columns'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Users, Map, Star, ArrowRight, Route, Timer, Trophy, ShieldCheck, Clock, MessageSquare } from 'lucide-react'
@@ -11,7 +12,7 @@ export default async function HomePage() {
   const t = await getTranslations('home')
   const { data: featuredGuides } = await supabase
     .from('guides')
-    .select('*, profile:profiles(*)')
+    .select(`*, profile:profiles(${PUBLIC_PROFILE_COLUMNS})`)
     .eq('is_active', true)
     .order('rating_avg', { ascending: false })
     .limit(3)

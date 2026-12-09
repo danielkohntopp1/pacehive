@@ -108,7 +108,8 @@ export default function CadastroGuiaPage() {
     if (data.modality_presential) modality.push('presential')
     if (data.modality_virtual) modality.push('virtual')
 
-    const { error: guideError } = await supabase.from('guides').upsert({
+    // insert (não upsert): nunca sobrescrever/desativar um guia que já existe
+    const { error: guideError } = await supabase.from('guides').insert({
       id: user.id,
       city: data.city,
       country: data.country,
@@ -126,11 +127,23 @@ export default function CadastroGuiaPage() {
     })
 
     if (guideError) {
+      if (guideError.code === '23505') {
+        // já é guia: edição fica em /guia/perfil
+        router.push('/guia/perfil')
+        return
+      }
       setError(t('errorCreatingProfile') + ': ' + guideError.message)
       return
     }
 
     await supabase.from('profiles').update({ role: 'both' }).eq('id', user.id)
+
+    // e-mail de boas-vindas (falha não bloqueia o cadastro)
+    await fetch('/api/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'welcome' }),
+    }).catch(() => {})
 
     router.push('/guia/dashboard')
     router.refresh()

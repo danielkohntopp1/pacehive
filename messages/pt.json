@@ -1210,14 +1210,19 @@
   "bookingsApi": {
     "notAuthenticated": "Não autenticado",
     "missingRequiredFields": "Campos obrigatórios ausentes",
-    "internalError": "Erro interno"
+    "internalError": "Erro interno",
+    "cannotBookSelf": "Você não pode solicitar uma corrida com você mesmo",
+    "guideUnavailable": "Este guia não está disponível no momento",
+    "accountBanned": "Sua conta está suspensa"
   },
   "reviewsApi": {
     "notAuthenticated": "Não autenticado",
     "missingRequiredFields": "Campos obrigatórios ausentes",
     "ratingRange": "Nota deve ser entre 1 e 5",
     "alreadyReviewed": "Você já avaliou esta corrida",
-    "internalError": "Erro interno"
+    "internalError": "Erro interno",
+    "notAllowed": "Você só pode avaliar corridas concluídas das quais participou",
+    "accountBanned": "Sua conta está suspensa"
   },
   "emails": {
     "footerCopyright": "Copyright &copy; {year} PaceHive. All rights reserved.",

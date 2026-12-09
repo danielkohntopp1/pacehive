@@ -1210,14 +1210,19 @@
   "bookingsApi": {
     "notAuthenticated": "Not authenticated",
     "missingRequiredFields": "Missing required fields",
-    "internalError": "Internal error"
+    "internalError": "Internal error",
+    "cannotBookSelf": "You can't request a run with yourself",
+    "guideUnavailable": "This guide is not available right now",
+    "accountBanned": "Your account is suspended"
   },
   "reviewsApi": {
     "notAuthenticated": "Not authenticated",
     "missingRequiredFields": "Missing required fields",
     "ratingRange": "Rating must be between 1 and 5",
     "alreadyReviewed": "You have already reviewed this run",
-    "internalError": "Internal error"
+    "internalError": "Internal error",
+    "notAllowed": "You can only review completed runs you took part in",
+    "accountBanned": "Your account is suspended"
   },
   "emails": {
     "footerCopyright": "Copyright &copy; {year} PaceHive. All rights reserved.",

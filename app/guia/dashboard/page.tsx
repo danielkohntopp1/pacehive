@@ -1,3 +1,4 @@
+import { PUBLIC_PROFILE_COLUMNS } from '@/lib/supabase/columns'
 import { createClient } from '@/lib/supabase/server'
 import BookingCard from '@/components/bookings/BookingCard'
 import Link from 'next/link'
@@ -33,7 +34,7 @@ export default async function GuiaDashboard() {
   const [bookingsRes, guideRes, profileRes] = await Promise.all([
     supabase
       .from('bookings')
-      .select('*, runner:profiles!runner_id(*), guide:guides(*, profile:profiles(*))')
+      .select(`*, runner:profiles!runner_id(${PUBLIC_PROFILE_COLUMNS}), guide:guides(*, profile:profiles(${PUBLIC_PROFILE_COLUMNS}))`)
       .eq('guide_id', user!.id)
       .order('created_at', { ascending: false }),
     supabase.from('guides').select('*').eq('id', user!.id).single(),

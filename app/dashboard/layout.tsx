@@ -1,3 +1,4 @@
+import type { Profile } from '@/types'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import RunnerSidebar from '@/components/layout/RunnerSidebar'
@@ -8,7 +9,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!user) redirect('/login?redirect=/dashboard')
 
   const [{ data: profile }, { count: unreadCount }] = await Promise.all([
-    supabase.from('profiles').select('*').eq('id', user.id).single(),
+    supabase.rpc('get_my_profile').maybeSingle<Profile>(),
     supabase.from('notifications').select('*', { count: 'exact', head: true }).eq('user_id', user.id).eq('is_read', false),
   ])
 
