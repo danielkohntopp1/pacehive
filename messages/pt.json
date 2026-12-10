@@ -1213,7 +1213,9 @@
     "internalError": "Erro interno",
     "cannotBookSelf": "Você não pode solicitar uma corrida com você mesmo",
     "guideUnavailable": "Este guia não está disponível no momento",
-    "accountBanned": "Sua conta está suspensa"
+    "accountBanned": "Sua conta está suspensa",
+    "pastDate": "Escolha uma data a partir de hoje",
+    "invalidDate": "Data inválida"
   },
   "reviewsApi": {
     "notAuthenticated": "Não autenticado",
@@ -1287,7 +1289,7 @@
       "respondAsap": "Por favor, responda o quanto antes:",
       "acceptButton": "Aceitar pedido",
       "refuseButton": "Recusar pedido",
-      "noResponseNote": "Se não houver resposta em 48h, o corredor será notificado."
+      "noResponseNote": "Se não houver resposta em até 48h, ou até a data da corrida, o pedido será cancelado automaticamente."
     },
     "reviewRequest": {
       "subject": "Como foi a corrida? Deixe sua avaliação!",
@@ -1328,6 +1330,27 @@
       "step4": "Conecte seu Strava ou Instagram",
       "completeProfileButton": "Completar meu perfil",
       "helpNote": "Qualquer dúvida, fale com a gente em contato@pacehive.com"
+    },
+    "bookingExpired": {
+      "subject": "Seu pedido de corrida expirou",
+      "heading": "Seu pedido de corrida expirou",
+      "greeting": "Olá, {name}! {other} não respondeu a tempo e o pedido abaixo foi cancelado automaticamente.",
+      "body": "Não desanime: você pode escolher outro guia e enviar um novo pedido.",
+      "button": "Ver outros guias"
+    },
+    "runReminder": {
+      "subject": "Lembrete: sua corrida está chegando",
+      "heading": "Sua corrida está chegando",
+      "greeting": "Olá, {name}! Você tem uma corrida marcada com {other}.",
+      "body": "Confirme o ponto de encontro pelo chat do pedido. Se não puder ir, cancele com antecedência.",
+      "button": "Ver pedido"
+    },
+    "completionReminder": {
+      "subject": "Sua corrida aconteceu?",
+      "heading": "Sua corrida aconteceu?",
+      "greeting": "Olá, {name}! A data da sua corrida com {other} já passou, mas ela ainda não foi concluída na PaceHive.",
+      "body": "Se a corrida aconteceu, marque como concluída para liberar as avaliações. Se não aconteceu, cancele o pedido.",
+      "button": "Atualizar pedido"
     }
   },
   "notificationContent": {
@@ -1358,6 +1381,22 @@
     "newMessage": {
       "title": "Nova mensagem",
       "body": "{name} enviou uma mensagem"
+    },
+    "bookingReminder": {
+      "title": "Pedido aguardando sua resposta",
+      "body": "{name} ainda espera sua resposta para {date}"
+    },
+    "bookingExpired": {
+      "title": "Pedido expirado",
+      "body": "O pedido com {name} para {date} expirou sem resposta"
+    },
+    "runReminder": {
+      "title": "Sua corrida está chegando",
+      "body": "Corrida com {name} em {date}"
+    },
+    "completionReminder": {
+      "title": "Sua corrida aconteceu?",
+      "body": "Conclua ou cancele a corrida com {name} de {date}"
     }
   }
 }

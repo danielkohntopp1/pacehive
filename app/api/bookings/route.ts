@@ -5,6 +5,7 @@ import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { sendNewBookingToGuide } from '@/lib/resend/emails'
 import { notifyNewBooking } from '@/lib/supabase/notifications'
 import { localeCookieName, defaultLocale, type Locale } from '@/i18n/config'
+import { isValidISODate, todayISO } from '@/lib/dates'
 import type { Profile } from '@/types'
 
 export async function POST(req: Request) {
@@ -22,6 +23,12 @@ export async function POST(req: Request) {
 
     if (!guide_id || !city || !run_date || !run_time || !modality) {
       return NextResponse.json({ error: t('missingRequiredFields') }, { status: 400 })
+    }
+    if (!isValidISODate(run_date)) {
+      return NextResponse.json({ error: t('invalidDate') }, { status: 400 })
+    }
+    if (run_date < todayISO()) {
+      return NextResponse.json({ error: t('pastDate') }, { status: 400 })
     }
     if (guide_id === user.id) {
       return NextResponse.json({ error: t('cannotBookSelf') }, { status: 400 })
@@ -49,6 +56,7 @@ export async function POST(req: Request) {
       // erros levantados pelo trigger validate_booking
       if (error.message.includes('cannot_book_self')) return NextResponse.json({ error: t('cannotBookSelf') }, { status: 400 })
       if (error.message.includes('guide_unavailable')) return NextResponse.json({ error: t('guideUnavailable') }, { status: 400 })
+      if (error.message.includes('past_date')) return NextResponse.json({ error: t('pastDate') }, { status: 400 })
       if (error.message.includes('account_banned')) return NextResponse.json({ error: t('accountBanned') }, { status: 403 })
       console.error('Booking insert failed:', error)
       return NextResponse.json({ error: t('internalError') }, { status: 500 })

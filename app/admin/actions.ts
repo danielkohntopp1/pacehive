@@ -110,3 +110,25 @@ export async function adminDeleteGroup(formData: FormData) {
   revalidatePath('/admin/grupos')
   refresh()
 }
+
+export async function setReportStatus(formData: FormData) {
+  await requireAdmin()
+  const id = formData.get('id') as string
+  const status = formData.get('status') as string
+  if (!['pending', 'resolved', 'dismissed'].includes(status)) throw new Error('Status inválido')
+  const supabase = await createAdminClient()
+  const { error } = await supabase.from('reports').update({ status }).eq('id', id)
+  if (error) throw new Error(`Erro ao atualizar denúncia: ${error.message}`)
+  revalidatePath('/admin/denuncias')
+  refresh()
+}
+
+export async function resolveEmailFailure(formData: FormData) {
+  await requireAdmin()
+  const id = formData.get('id') as string
+  const supabase = await createAdminClient()
+  const { error } = await supabase.from('email_failures').update({ resolved_at: new Date().toISOString() }).eq('id', id)
+  if (error) throw new Error(`Erro ao atualizar e-mail: ${error.message}`)
+  revalidatePath('/admin/emails')
+  refresh()
+}

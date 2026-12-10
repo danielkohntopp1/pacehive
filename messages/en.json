@@ -1213,7 +1213,9 @@
     "internalError": "Internal error",
     "cannotBookSelf": "You can't request a run with yourself",
     "guideUnavailable": "This guide is not available right now",
-    "accountBanned": "Your account is suspended"
+    "accountBanned": "Your account is suspended",
+    "pastDate": "Choose a date from today onwards",
+    "invalidDate": "Invalid date"
   },
   "reviewsApi": {
     "notAuthenticated": "Not authenticated",
@@ -1287,7 +1289,7 @@
       "respondAsap": "Please respond as soon as possible:",
       "acceptButton": "Accept request",
       "refuseButton": "Decline request",
-      "noResponseNote": "If there's no response within 48h, the runner will be notified."
+      "noResponseNote": "If there's no response within 48h, or by the run date, the request will be cancelled automatically."
     },
     "reviewRequest": {
       "subject": "How was the run? Leave your review!",
@@ -1328,6 +1330,27 @@
       "step4": "Connect your Strava or Instagram",
       "completeProfileButton": "Complete my profile",
       "helpNote": "Any questions, reach out to us at contato@pacehive.com"
+    },
+    "bookingExpired": {
+      "subject": "Your run request has expired",
+      "heading": "Your run request has expired",
+      "greeting": "Hi {name}! {other} didn't respond in time, so the request below was cancelled automatically.",
+      "body": "Don't give up: you can choose another guide and send a new request.",
+      "button": "See other guides"
+    },
+    "runReminder": {
+      "subject": "Reminder: your run is coming up",
+      "heading": "Your run is coming up",
+      "greeting": "Hi {name}! You have a run scheduled with {other}.",
+      "body": "Confirm the meeting point in the request chat. If you can't make it, please cancel in advance.",
+      "button": "View request"
+    },
+    "completionReminder": {
+      "subject": "Did your run happen?",
+      "heading": "Did your run happen?",
+      "greeting": "Hi {name}! The date of your run with {other} has passed, but it hasn't been marked as completed on PaceHive.",
+      "body": "If the run happened, mark it as completed to unlock reviews. If it didn't, cancel the request.",
+      "button": "Update request"
     }
   },
   "notificationContent": {
@@ -1358,6 +1381,22 @@
     "newMessage": {
       "title": "New message",
       "body": "{name} sent you a message"
+    },
+    "bookingReminder": {
+      "title": "Request awaiting your response",
+      "body": "{name} is still waiting for your answer for {date}"
+    },
+    "bookingExpired": {
+      "title": "Request expired",
+      "body": "The request with {name} for {date} expired without a response"
+    },
+    "runReminder": {
+      "title": "Your run is coming up",
+      "body": "Run with {name} on {date}"
+    },
+    "completionReminder": {
+      "title": "Did your run happen?",
+      "body": "Complete or cancel the run with {name} on {date}"
     }
   }
 }

@@ -4,7 +4,7 @@ import { isAdminEmail } from '@/lib/admin'
 import { NextIntlClientProvider } from 'next-intl'
 import Link from 'next/link'
 import Image from 'next/image'
-import { LayoutDashboard, Users, Compass, LogOut, UsersRound } from 'lucide-react'
+import { LayoutDashboard, Users, Compass, LogOut, UsersRound, Flag, MailWarning } from 'lucide-react'
 import ptMessages from '@/messages/pt.json'
 
 const navItems = [
@@ -12,6 +12,8 @@ const navItems = [
   { href: '/admin/guias', label: 'Guias', icon: Compass, exact: false },
   { href: '/admin/corredores', label: 'Corredores', icon: Users, exact: false },
   { href: '/admin/grupos', label: 'Grupos', icon: UsersRound, exact: false },
+  { href: '/admin/denuncias', label: 'Denúncias', icon: Flag, exact: false },
+  { href: '/admin/emails', label: 'E-mails com falha', icon: MailWarning, exact: false },
 ]
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

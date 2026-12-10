@@ -17,6 +17,10 @@ const typeToKey: Record<string, string> = {
   booking_completed: 'bookingCompleted',
   new_review: 'newReview',
   new_message: 'newMessage',
+  booking_reminder: 'bookingReminder',
+  booking_expired: 'bookingExpired',
+  run_reminder: 'runReminder',
+  completion_reminder: 'completionReminder',
 }
 
 const iconMap: Record<string, { icon: React.ElementType; color: string }> = {
@@ -26,6 +30,10 @@ const iconMap: Record<string, { icon: React.ElementType; color: string }> = {
   booking_cancelled: { icon: XCircle,       color: 'text-red-500' },
   booking_completed: { icon: CheckCircle,   color: 'text-blue-500' },
   new_message:       { icon: MessageCircle, color: 'text-[#F5A623]' },
+  booking_reminder:  { icon: Bell,          color: 'text-[#F5A623]' },
+  booking_expired:   { icon: XCircle,       color: 'text-red-500' },
+  run_reminder:      { icon: Bell,          color: 'text-[#F5A623]' },
+  completion_reminder: { icon: CheckCircle, color: 'text-blue-500' },
   new_review:        { icon: Star,          color: 'text-yellow-500' },
 }
 

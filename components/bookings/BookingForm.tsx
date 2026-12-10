@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { todayISO } from '@/lib/dates'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -147,7 +148,7 @@ export default function BookingForm({ guide, onClose }: Props) {
               <input
                 type="date"
                 {...register('run_date')}
-                min={new Date().toISOString().split('T')[0]}
+                min={todayISO()}
                 className="w-full px-4 py-3 border border-[#E5E5E5] rounded-xl text-sm focus:outline-none focus:border-[#F5A623] focus:ring-2 focus:ring-[#F5A623]/20 transition-all"
               />
               {errors.run_date && <p className="text-xs text-red-500 mt-1">{errors.run_date.message}</p>}

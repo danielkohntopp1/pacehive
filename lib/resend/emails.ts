@@ -1,14 +1,10 @@
-import { Resend } from 'resend'
+import { sendEmail, escapeHtml as esc } from './send'
+import { ADMIN_EMAILS } from '@/lib/admin'
 import { createTranslator } from 'next-intl'
 import ptMessages from '@/messages/pt.json'
 import enMessages from '@/messages/en.json'
 import type { Booking, Profile } from '@/types'
 
-function getResend() {
-  return new Resend(process.env.RESEND_API_KEY ?? 'placeholder')
-}
-
-const FROM = process.env.RESEND_FROM_EMAIL || 'noreply@pacehive.com'
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://pacehive.com'
 
 type EmailLocale = 'pt' | 'en'
@@ -72,11 +68,11 @@ function bookingDetails(t: EmailTranslator, booking: Booking): string {
   return `<div class="detail-box">
     <div class="detail-row"><span class="detail-label">${t('bookingDetails.date')}</span><span class="detail-value">${booking.run_date}</span></div>
     <div class="detail-row"><span class="detail-label">${t('bookingDetails.time')}</span><span class="detail-value">${booking.run_time.slice(0, 5)}</span></div>
-    <div class="detail-row"><span class="detail-label">${t('bookingDetails.city')}</span><span class="detail-value">${booking.city}</span></div>
+    <div class="detail-row"><span class="detail-label">${t('bookingDetails.city')}</span><span class="detail-value">${esc(booking.city)}</span></div>
     <div class="detail-row"><span class="detail-label">${t('bookingDetails.modality')}</span><span class="detail-value">${modalityLabel}</span></div>
     ${booking.distance_km ? `<div class="detail-row"><span class="detail-label">${t('bookingDetails.distance')}</span><span class="detail-value">${booking.distance_km} km</span></div>` : ''}
-    ${booking.pace ? `<div class="detail-row"><span class="detail-label">${t('bookingDetails.pace')}</span><span class="detail-value">${booking.pace} min/km</span></div>` : ''}
-    ${booking.notes ? `<div class="detail-row"><span class="detail-label">${t('bookingDetails.notes')}</span><span class="detail-value">${booking.notes}</span></div>` : ''}
+    ${booking.pace ? `<div class="detail-row"><span class="detail-label">${t('bookingDetails.pace')}</span><span class="detail-value">${esc(booking.pace)} min/km</span></div>` : ''}
+    ${booking.notes ? `<div class="detail-row"><span class="detail-label">${t('bookingDetails.notes')}</span><span class="detail-value">${esc(booking.notes)}</span></div>` : ''}
   </div>`
 }
 
@@ -85,7 +81,7 @@ export async function sendNewBookingToGuide(booking: Booking, runner: Profile, g
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('newBookingToGuide.heading')}</h1>
-    <p>${t('newBookingToGuide.greeting', { guideName: `<strong>${guide.name}</strong>`, runnerName: `<strong>${runner.name}</strong>` })}</p>
+    <p>${t('newBookingToGuide.greeting', { guideName: `<strong>${esc(guide.name)}</strong>`, runnerName: `<strong>${esc(runner.name)}</strong>` })}</p>
     ${bookingDetails(t, booking)}
     <p>${t('newBookingToGuide.respondAsap')}</p>
     <div style="text-align:center;margin:32px 0;">
@@ -94,8 +90,7 @@ export async function sendNewBookingToGuide(booking: Booking, runner: Profile, g
     </div>
     <p style="color:#6B6B6B;font-size:13px;">${t('newBookingToGuide.timeLimitNote')}</p>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: guide.email,
     subject: t('newBookingToGuide.subject'),
     html: emailWrapper(locale, t, content, t('newBookingToGuide.previewText')),
@@ -107,19 +102,18 @@ export async function sendBookingAcceptedToRunner(booking: Booking, runner: Prof
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('bookingAcceptedToRunner.heading')}</h1>
-    <p>${t('bookingAcceptedToRunner.greeting', { runnerName: `<strong>${runner.name}</strong>`, guideName: `<strong>${guide.name}</strong>` })}</p>
+    <p>${t('bookingAcceptedToRunner.greeting', { runnerName: `<strong>${esc(runner.name)}</strong>`, guideName: `<strong>${esc(guide.name)}</strong>` })}</p>
     ${bookingDetails(t, booking)}
     <div class="detail-box">
       <p style="margin:0 0 12px;font-weight:700;">${t('bookingAcceptedToRunner.guideDetailsTitle')}</p>
-      <div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.name')}</span><span class="detail-value">${guide.name}</span></div>
-      ${guide.email ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.email')}</span><span class="detail-value">${guide.email}</span></div>` : ''}
-      ${guide.phone ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.whatsapp')}</span><span class="detail-value">${guide.phone}</span></div>` : ''}
-      ${guide.instagram_url ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.instagram')}</span><span class="detail-value"><a href="${guide.instagram_url}" style="color:#F5A623;">${guide.instagram_url}</a></span></div>` : ''}
+      <div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.name')}</span><span class="detail-value">${esc(guide.name)}</span></div>
+      ${guide.email ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.email')}</span><span class="detail-value">${esc(guide.email)}</span></div>` : ''}
+      ${guide.phone ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.whatsapp')}</span><span class="detail-value">${esc(guide.phone)}</span></div>` : ''}
+      ${guide.instagram_url ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToRunner.instagram')}</span><span class="detail-value"><a href="${esc(guide.instagram_url)}" style="color:#F5A623;">${esc(guide.instagram_url)}</a></span></div>` : ''}
     </div>
     <p>${t('bookingAcceptedToRunner.contactMessage')}</p>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: runner.email,
     subject: t('bookingAcceptedToRunner.subject'),
     html: emailWrapper(locale, t, content, t('bookingAcceptedToRunner.previewText')),
@@ -131,21 +125,20 @@ export async function sendBookingAcceptedToGuide(booking: Booking, runner: Profi
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('bookingAcceptedToGuide.heading')}</h1>
-    <p>${t('bookingAcceptedToGuide.greeting', { guideName: `<strong>${guide.name}</strong>`, runnerName: `<strong>${runner.name}</strong>` })}</p>
+    <p>${t('bookingAcceptedToGuide.greeting', { guideName: `<strong>${esc(guide.name)}</strong>`, runnerName: `<strong>${esc(runner.name)}</strong>` })}</p>
     ${bookingDetails(t, booking)}
     <div class="detail-box">
       <p style="margin:0 0 12px;font-weight:700;">${t('bookingAcceptedToGuide.runnerDetailsTitle')}</p>
-      <div class="detail-row"><span class="detail-label">${t('bookingAcceptedToGuide.name')}</span><span class="detail-value">${runner.name}</span></div>
-      <div class="detail-row"><span class="detail-label">${t('bookingAcceptedToGuide.email')}</span><span class="detail-value">${runner.email}</span></div>
-      ${runner.phone ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToGuide.whatsapp')}</span><span class="detail-value">${runner.phone}</span></div>` : ''}
+      <div class="detail-row"><span class="detail-label">${t('bookingAcceptedToGuide.name')}</span><span class="detail-value">${esc(runner.name)}</span></div>
+      <div class="detail-row"><span class="detail-label">${t('bookingAcceptedToGuide.email')}</span><span class="detail-value">${esc(runner.email)}</span></div>
+      ${runner.phone ? `<div class="detail-row"><span class="detail-label">${t('bookingAcceptedToGuide.whatsapp')}</span><span class="detail-value">${esc(runner.phone)}</span></div>` : ''}
     </div>
     <p>${t('bookingAcceptedToGuide.contactMessage')}</p>
     <div style="text-align:center;margin:24px 0;">
       <a href="${APP_URL}/guia/dashboard" class="btn btn-primary">${t('bookingAcceptedToGuide.viewDashboardButton')}</a>
     </div>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: guide.email,
     subject: t('bookingAcceptedToGuide.subject'),
     html: emailWrapper(locale, t, content, t('bookingAcceptedToGuide.previewText')),
@@ -157,15 +150,14 @@ export async function sendBookingRefusedToRunner(booking: Booking, runner: Profi
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('bookingRefusedToRunner.heading')}</h1>
-    <p>${t('bookingRefusedToRunner.greeting', { runnerName: `<strong>${runner.name}</strong>`, guideName: `<strong>${guide.name}</strong>` })}</p>
+    <p>${t('bookingRefusedToRunner.greeting', { runnerName: `<strong>${esc(runner.name)}</strong>`, guideName: `<strong>${esc(guide.name)}</strong>` })}</p>
     ${bookingDetails(t, booking)}
     <p>${t('bookingRefusedToRunner.dontGiveUp')}</p>
     <div style="text-align:center;margin:32px 0;">
       <a href="${APP_URL}/guias" class="btn btn-primary">${t('bookingRefusedToRunner.viewOtherGuidesButton')}</a>
     </div>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: runner.email,
     subject: t('bookingRefusedToRunner.subject'),
     html: emailWrapper(locale, t, content, t('bookingRefusedToRunner.previewText')),
@@ -177,7 +169,7 @@ export async function sendReminderToGuide(booking: Booking, runner: Profile, gui
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('reminderToGuide.heading')}</h1>
-    <p>${t('reminderToGuide.greeting', { guideName: `<strong>${guide.name}</strong>`, runnerName: `<strong>${runner.name}</strong>` })}</p>
+    <p>${t('reminderToGuide.greeting', { guideName: `<strong>${esc(guide.name)}</strong>`, runnerName: `<strong>${esc(runner.name)}</strong>` })}</p>
     ${bookingDetails(t, booking)}
     <p>${t('reminderToGuide.respondAsap')}</p>
     <div style="text-align:center;margin:32px 0;">
@@ -186,8 +178,7 @@ export async function sendReminderToGuide(booking: Booking, runner: Profile, gui
     </div>
     <p style="color:#6B6B6B;font-size:13px;">${t('reminderToGuide.noResponseNote')}</p>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: guide.email,
     subject: t('reminderToGuide.subject'),
     html: emailWrapper(locale, t, content, t('reminderToGuide.previewText')),
@@ -202,7 +193,7 @@ export async function sendReviewRequestToBoth(booking: Booking, runner: Profile,
 
   const runnerContent = `
     <h1>${tRunner('reviewRequest.heading')}</h1>
-    <p>${tRunner('reviewRequest.greetingRunner', { runnerName: `<strong>${runner.name}</strong>`, guideName: `<strong>${guide.name}</strong>` })}</p>
+    <p>${tRunner('reviewRequest.greetingRunner', { runnerName: `<strong>${esc(runner.name)}</strong>`, guideName: `<strong>${esc(guide.name)}</strong>` })}</p>
     <p>${tRunner('reviewRequest.bodyRunner')}</p>
     <div style="text-align:center;margin:32px 0;">
       <a href="${APP_URL}/dashboard/pedidos/${booking.id}?action=review" class="btn btn-primary">${tRunner('reviewRequest.buttonRunner')}</a>
@@ -210,21 +201,19 @@ export async function sendReviewRequestToBoth(booking: Booking, runner: Profile,
   `
   const guideContent = `
     <h1>${tGuide('reviewRequest.heading')}</h1>
-    <p>${tGuide('reviewRequest.greetingGuide', { guideName: `<strong>${guide.name}</strong>`, runnerName: `<strong>${runner.name}</strong>` })}</p>
+    <p>${tGuide('reviewRequest.greetingGuide', { guideName: `<strong>${esc(guide.name)}</strong>`, runnerName: `<strong>${esc(runner.name)}</strong>` })}</p>
     <p>${tGuide('reviewRequest.bodyGuide')}</p>
     <div style="text-align:center;margin:32px 0;">
       <a href="${APP_URL}/guia/pedidos/${booking.id}?action=review" class="btn btn-primary">${tGuide('reviewRequest.buttonGuide')}</a>
     </div>
   `
   await Promise.all([
-    getResend().emails.send({
-      from: FROM,
+    sendEmail({
       to: runner.email,
       subject: tRunner('reviewRequest.subject'),
       html: emailWrapper(runnerLocale, tRunner, runnerContent, tRunner('reviewRequest.previewTextRunner')),
     }),
-    getResend().emails.send({
-      from: FROM,
+    sendEmail({
       to: guide.email,
       subject: tGuide('reviewRequest.subject'),
       html: emailWrapper(guideLocale, tGuide, guideContent, tGuide('reviewRequest.previewTextGuide')),
@@ -237,12 +226,11 @@ export async function sendBookingCancelledToGuide(booking: Booking, runner: Prof
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('bookingCancelledToGuide.heading')}</h1>
-    <p>${t('bookingCancelledToGuide.greeting', { guideName: `<strong>${guide.name}</strong>`, runnerName: `<strong>${runner.name}</strong>` })}</p>
+    <p>${t('bookingCancelledToGuide.greeting', { guideName: `<strong>${esc(guide.name)}</strong>`, runnerName: `<strong>${esc(runner.name)}</strong>` })}</p>
     ${bookingDetails(t, booking)}
     <p style="color:#6B6B6B;font-size:13px;">${t('bookingCancelledToGuide.supportNote')}</p>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: guide.email,
     subject: t('bookingCancelledToGuide.subject'),
     html: emailWrapper(locale, t, content, t('bookingCancelledToGuide.previewText')),
@@ -254,15 +242,14 @@ export async function sendBookingCancelledToRunner(booking: Booking, runner: Pro
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('bookingCancelledToRunner.heading')}</h1>
-    <p>${t('bookingCancelledToRunner.greeting', { runnerName: `<strong>${runner.name}</strong>`, guideName: `<strong>${guide.name}</strong>` })}</p>
+    <p>${t('bookingCancelledToRunner.greeting', { runnerName: `<strong>${esc(runner.name)}</strong>`, guideName: `<strong>${esc(guide.name)}</strong>` })}</p>
     ${bookingDetails(t, booking)}
     <p>${t('bookingCancelledToRunner.dontGiveUp')}</p>
     <div style="text-align:center;margin:32px 0;">
       <a href="${APP_URL}/guias" class="btn btn-primary">${t('bookingCancelledToRunner.viewOtherGuidesButton')}</a>
     </div>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: runner.email,
     subject: t('bookingCancelledToRunner.subject'),
     html: emailWrapper(locale, t, content, t('bookingCancelledToRunner.previewText')),
@@ -274,7 +261,7 @@ export async function sendWelcomeToGuide(profile: Profile) {
   const t = getEmailTranslator(locale)
   const content = `
     <h1>${t('welcomeToGuide.heading')}</h1>
-    <p>${t('welcomeToGuide.greeting', { name: `<strong>${profile.name}</strong>` })}</p>
+    <p>${t('welcomeToGuide.greeting', { name: `<strong>${esc(profile.name)}</strong>` })}</p>
     <p>${t('welcomeToGuide.introText')}</p>
     <div class="detail-box">
       <div class="detail-row"><span class="detail-label">1.</span><span class="detail-value">${t('welcomeToGuide.step1')}</span></div>
@@ -287,10 +274,76 @@ export async function sendWelcomeToGuide(profile: Profile) {
     </div>
     <p style="color:#6B6B6B;font-size:13px;">${t('welcomeToGuide.helpNote')}</p>
   `
-  return getResend().emails.send({
-    from: FROM,
+  return sendEmail({
     to: profile.email,
     subject: t('welcomeToGuide.subject'),
     html: emailWrapper(locale, t, content, t('welcomeToGuide.previewText')),
   })
+}
+
+// ── Rotina diária (/api/cron/daily) ─────────────────────────────────────────
+
+type Recipient = 'runner' | 'guide'
+
+function bookingUrl(booking: Booking, recipient: Recipient): string {
+  return `${APP_URL}/${recipient === 'guide' ? 'guia' : 'dashboard'}/pedidos/${booking.id}`
+}
+
+function dailyEmail(
+  key: 'bookingExpired' | 'runReminder' | 'completionReminder',
+  booking: Booking,
+  to: Profile,
+  otherName: string,
+  url: string,
+) {
+  const locale = resolveLocale(to)
+  const t = getEmailTranslator(locale)
+  const content = `
+    <h1>${t(`${key}.heading`)}</h1>
+    <p>${t(`${key}.greeting`, { name: `<strong>${esc(to.name)}</strong>`, other: `<strong>${esc(otherName)}</strong>` })}</p>
+    ${bookingDetails(t, booking)}
+    <p>${t(`${key}.body`)}</p>
+    <div style="text-align:center;margin:32px 0;">
+      <a href="${url}" class="btn btn-primary">${t(`${key}.button`)}</a>
+    </div>
+  `
+  return sendEmail({
+    to: to.email,
+    subject: t(`${key}.subject`),
+    html: emailWrapper(locale, t, content, t(`${key}.subject`)),
+  })
+}
+
+export function sendBookingExpiredToRunner(booking: Booking, runner: Profile, guide: Profile) {
+  return dailyEmail('bookingExpired', booking, runner, guide.name, `${APP_URL}/guias`)
+}
+
+export function sendRunReminder(booking: Booking, to: Profile, other: Profile, recipient: Recipient) {
+  return dailyEmail('runReminder', booking, to, other.name, bookingUrl(booking, recipient))
+}
+
+export function sendCompletionReminder(booking: Booking, to: Profile, other: Profile, recipient: Recipient) {
+  return dailyEmail('completionReminder', booking, to, other.name, bookingUrl(booking, recipient))
+}
+
+// ── Aviso interno aos administradores (sempre em português) ─────────────────
+
+export async function sendReportToAdmins(report: { reporter: string; reported: string; reason: string; description: string | null }) {
+  const t = getEmailTranslator('pt')
+  const row = (label: string, value: string) =>
+    `<div class="detail-row"><span class="detail-label">${label}</span><span class="detail-value">${esc(value)}</span></div>`
+  const content = `
+    <h1>Nova denúncia recebida</h1>
+    <div class="detail-box">
+      ${row('Quem denunciou', report.reporter)}
+      ${row('Denunciado', report.reported)}
+      ${row('Motivo', report.reason)}
+      ${report.description ? row('Descrição', report.description) : ''}
+    </div>
+    <div style="text-align:center;margin:32px 0;">
+      <a href="${APP_URL}/admin/denuncias" class="btn btn-primary">Analisar denúncia</a>
+    </div>
+  `
+  const html = emailWrapper('pt', t, content, 'Nova denúncia na PaceHive')
+  await Promise.all(ADMIN_EMAILS.map((to) => sendEmail({ to, subject: 'Nova denúncia na PaceHive', html })))
 }
